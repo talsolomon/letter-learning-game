@@ -16,6 +16,7 @@ export interface Flag {
   flagUrl: string;
   imageUrl: string;
   description: string;
+  descriptionHe?: string; // Hebrew description
   region: string;
   capital?: string;
   population?: string;

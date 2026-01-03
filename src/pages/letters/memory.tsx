@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/router';
 import BigButton from '@/components/BigButton';
 import { letters } from '@/utils/data/letters';
-import { hebrewLetters } from '@/utils/data/hebrewLetters';
+import { hebrewLetters, letterEmojis } from '@/utils/data/hebrewLetters';
 import { Letter } from '@/utils/types';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { AudioPlayer } from '@/utils/AudioPlayer';
@@ -32,6 +32,7 @@ const LetterMemoryGame: React.FC = () => {
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [matchedPairs, setMatchedPairs] = useState<string[]>([]);
   const [uniqueLetters, setUniqueLetters] = useState<string[]>([]);
+  const [celebratingCards, setCelebratingCards] = useState<number[]>([]);
 
   // Initialize game
   useEffect(() => {
@@ -109,20 +110,30 @@ const LetterMemoryGame: React.FC = () => {
 
       // Check if the cards match
       if (firstCard.character === secondCard.character) {
-        // Mark cards as matched
-        const matchedCards = [...cards];
-        matchedCards[firstCardIndex].isMatched = true;
-        matchedCards[secondCardIndex].isMatched = true;
-        setCards(matchedCards);
-
-        const newMatchedPairs = [...matchedPairs, firstCard.character];
-        setMatchedPairs(newMatchedPairs);
+        // Start celebration animation
+        setCelebratingCards([firstCardIndex, secondCardIndex]);
         
-        // Check if game is won
-        if (newMatchedPairs.length === uniqueLetters.length) {
-          setGameWon(true);
-          setIsPlaying(false);
-        }
+        // Mark cards as matched after a short delay
+        setTimeout(() => {
+          const matchedCards = [...cards];
+          matchedCards[firstCardIndex].isMatched = true;
+          matchedCards[secondCardIndex].isMatched = true;
+          setCards(matchedCards);
+
+          const newMatchedPairs = [...matchedPairs, firstCard.character];
+          setMatchedPairs(newMatchedPairs);
+          
+          // Stop celebration after animation
+          setTimeout(() => {
+            setCelebratingCards([]);
+          }, 2000);
+          
+          // Check if game is won
+          if (newMatchedPairs.length === uniqueLetters.length) {
+            setGameWon(true);
+            setIsPlaying(false);
+          }
+        }, 500);
       } else {
         // No match - flip cards back after delay
         setTimeout(() => {
@@ -247,21 +258,73 @@ const LetterMemoryGame: React.FC = () => {
                   className="absolute inset-0 bg-white flex flex-col items-center justify-center backface-hidden p-2 shadow-lg border-4 border-blue-300"
                   style={{ transform: 'rotateY(180deg)' }}
                 >
-                    <div className="relative w-full h-full">
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <div className="text-4xl sm:text-5xl font-bold text-gray-800">
-                          {card.character}
-                        </div>
+                  <div className="relative w-full h-full">
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="text-4xl sm:text-5xl font-bold text-gray-800">
+                        {card.character}
                       </div>
+                    </div>
                     {card.isMatched && (
-                      <div className="absolute inset-0 flex items-center justify-center bg-green-200/90 border-4 border-green-400 rounded-lg">
-                        <div className="text-center">
-                          <span className="text-3xl mb-1">✨</span>
-                          <p className={`${typography.body3} font-semibold ${colors.text.dark}`}>{card.example}</p>
-                        </div>
-                      </div>
+                      <motion.div 
+                        className="absolute inset-0 flex flex-col items-center justify-center bg-green-200/90 border-4 border-green-400 rounded-lg"
+                        initial={{ scale: 0.8, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        transition={{ duration: 0.3 }}
+                      >
+                        <motion.div 
+                          className="text-center"
+                          initial={{ scale: 0 }}
+                          animate={{ scale: 1 }}
+                          transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
+                        >
+                          <div className="text-6xl sm:text-7xl mb-2">
+                            {letterEmojis[card.character] || '✨'}
+                          </div>
+                          <p className={`${typography.body3} font-semibold ${colors.text.dark} px-1`}>{card.example}</p>
+                        </motion.div>
+                      </motion.div>
                     )}
                   </div>
+                  
+                  {/* Celebration Animation - Sparkles */}
+                  {celebratingCards.includes(index) && (
+                    <div className="absolute inset-0 pointer-events-none">
+                      {[...Array(12)].map((_, i) => (
+                        <motion.div
+                          key={i}
+                          className="absolute text-3xl"
+                          initial={{ 
+                            x: '50%', 
+                            y: '50%', 
+                            scale: 0,
+                            opacity: 1 
+                          }}
+                          animate={{
+                            x: `calc(50% + ${Math.cos((i * 30) * Math.PI / 180) * 100}px)`,
+                            y: `calc(50% + ${Math.sin((i * 30) * Math.PI / 180) * 100}px)`,
+                            scale: [0, 1.5, 0],
+                            opacity: [1, 1, 0],
+                            rotate: [0, 360]
+                          }}
+                          transition={{
+                            duration: 1.5,
+                            delay: i * 0.05,
+                            ease: "easeOut"
+                          }}
+                        >
+                          ✨
+                        </motion.div>
+                      ))}
+                      <motion.div
+                        className="absolute inset-0 flex items-center justify-center"
+                        initial={{ scale: 0 }}
+                        animate={{ scale: [0, 1.5, 1] }}
+                        transition={{ duration: 0.6, type: "spring" }}
+                      >
+                        <span className="text-7xl">🎉</span>
+                      </motion.div>
+                    </div>
+                  )}
                 </motion.div>
               </motion.div>
             </motion.div>
