@@ -12,46 +12,48 @@ export const BigButton: React.FC<BigButtonProps> = ({
   size = 'medium',
   variant = 'primary'
 }) => {
-  // Get styles based on size
+  // Get styles based on size - Modern, clean sizing
   const sizeStyles = {
-    small: `${typography.buttonSmall} ${spacing.buttonPadding.small} ${sizes.button.small}`,
-    medium: `${typography.buttonMedium} ${spacing.buttonPadding.medium} ${sizes.button.medium}`,
-    large: `${typography.buttonLarge} ${spacing.buttonPadding.large} ${sizes.button.large}`,
+    small: `${typography.buttonSmall} px-4 py-2 h-9`,
+    medium: `${typography.buttonMedium} px-6 py-3 h-11`,
+    large: `${typography.buttonLarge} px-8 py-4 h-14`,
   }[size];
 
-  // Get styles based on variant
+  // Get styles based on variant - Vibrant kid-friendly colors
   const variantStyles = {
-    primary: `bg-gradient-to-r ${colors.primary.default} hover:${colors.primary.dark}`,
-    secondary: `bg-gradient-to-r from-purple-400 to-indigo-400 hover:from-purple-500 hover:to-indigo-500`,
+    primary: 'bg-gradient-to-r from-pink-400 to-rose-400 hover:from-pink-500 hover:to-rose-500 text-white shadow-lg',
+    secondary: 'bg-gradient-to-r from-cyan-400 to-teal-400 hover:from-cyan-500 hover:to-teal-500 text-white shadow-lg',
+    outline: 'bg-white/90 border-4 border-white text-gray-800 hover:bg-white hover:scale-105 shadow-lg',
+    ghost: 'bg-white/80 text-gray-800 hover:bg-white/90 hover:scale-105',
   }[variant];
 
   // Icon size based on button size
   const iconSize = {
-    small: sizes.icon.small,
-    medium: sizes.icon.medium,
-    large: sizes.icon.large,
+    small: 'w-4 h-4',
+    medium: 'w-5 h-5',
+    large: 'w-6 h-6',
   }[size];
 
   return (
     <motion.button
       onClick={disabled ? undefined : onClick}
       className={`
-        flex items-center justify-center ${spacing.gap.small}
+        flex items-center justify-center gap-2
         ${sizeStyles}
         ${variantStyles}
-        ${commonStyles.rounded.full}
-        ${commonStyles.shadow.medium}
+        ${commonStyles.rounded.medium}
+        ${commonStyles.shadow.small}
         ${commonStyles.transition.default}
-        text-white font-bold
-        ${disabled ? 'cursor-not-allowed opacity-50 hover:opacity-50' : 'cursor-pointer'}
+        font-semibold
+        ${disabled ? 'cursor-not-allowed opacity-50 hover:opacity-50' : 'cursor-pointer hover:shadow-md'}
         ${className}
       `}
-      whileHover={disabled ? {} : { scale: 1.05 }}
-      whileTap={disabled ? {} : { scale: 0.95 }}
+      whileHover={disabled ? {} : { scale: 1.02 }}
+      whileTap={disabled ? {} : { scale: 0.98 }}
       disabled={disabled}
     >
       {icon && (
-        <span className={iconSize}>
+        <span className={iconSize} aria-hidden="true">
           {icon}
         </span>
       )}

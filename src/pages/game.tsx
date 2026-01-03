@@ -1,10 +1,22 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useRouter } from 'next/router';
 import BigButton from '../components/BigButton';
 
+// — ChatGPT helper —
+async function askChatGPT(prompt: string): Promise<string> {
+  const res = await fetch('/api/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt }),
+  });
+  const { reply } = await res.json();
+  return reply;
+}
+
 const Game: React.FC = () => {
   const router = useRouter();
+  const [hint, setHint] = useState<string>('');
   const showCongratulations = true; // This should be controlled by state
   const moves = 10; // This should be controlled by state
   const time = 120; // This should be controlled by state
@@ -19,8 +31,15 @@ const Game: React.FC = () => {
     return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
   };
 
+  const onCardFlip = async (country: string) => {
+    setHint('Loading hint…');
+    const mnemonic = await askChatGPT(`Give me a mnemonic for the flag of ${country}`);
+    setHint(mnemonic);
+    // …your existing flip logic here…
+  };
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-pink-100 via-yellow-100 to-purple-100 p-4">
+    <div className="min-h-screen bg-gradient-to-br from-pink-200 via-yellow-100 to-purple-100 flex flex-col items-center p-4 sm:p-8">
       {showCongratulations && (
         <motion.div
           initial={{ opacity: 0 }}
@@ -76,6 +95,10 @@ const Game: React.FC = () => {
           </div>
         </motion.div>
       )}
+      
+      <div className="hint-box mt-4 p-4 bg-white bg-opacity-90 rounded-lg shadow-md">
+        {hint}
+      </div>
     </div>
   );
 };

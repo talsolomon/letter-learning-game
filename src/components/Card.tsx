@@ -47,7 +47,7 @@ const Card: React.FC<CardProps> = ({
   const cardStyles = `
     ${sizeStyles}
     ${spacing.buttonPadding.medium}
-    ${colors.background.card}
+    glass
     ${commonStyles.rounded.large}
     ${commonStyles.shadow.medium}
     ${commonStyles.transition.default}

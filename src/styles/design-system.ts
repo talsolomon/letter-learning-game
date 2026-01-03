@@ -1,20 +1,20 @@
-// Font Sizes
+// Font Sizes - Modern, clean typography
 export const typography = {
-  // Headers
-  h1: 'text-2xl sm:text-3xl md:text-4xl lg:text-5xl', // Main page titles
-  h2: 'text-xl sm:text-2xl md:text-3xl lg:text-4xl', // Section headers
-  h3: 'text-lg sm:text-xl md:text-2xl lg:text-3xl', // Sub-section headers
-  h4: 'text-base sm:text-lg md:text-xl lg:text-2xl', // Card headers
+  // Headers - Airbnb-inspired sizing
+  h1: 'text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold', // Main page titles
+  h2: 'text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-semibold', // Section headers
+  h3: 'text-xl sm:text-2xl md:text-3xl lg:text-4xl font-semibold', // Sub-section headers
+  h4: 'text-lg sm:text-xl md:text-2xl lg:text-3xl font-medium', // Card headers
   
-  // Body text
-  body1: 'text-base sm:text-lg md:text-xl lg:text-2xl', // Large body text
-  body2: 'text-sm sm:text-base md:text-lg lg:text-xl', // Regular body text
-  body3: 'text-xs sm:text-sm md:text-base lg:text-lg', // Small body text
+  // Body text - Clean, readable
+  body1: 'text-base sm:text-lg md:text-xl font-normal', // Large body text
+  body2: 'text-sm sm:text-base md:text-lg font-normal', // Regular body text
+  body3: 'text-xs sm:text-sm md:text-base font-normal', // Small body text
   
   // Button text
-  buttonLarge: 'text-sm sm:text-base md:text-lg lg:text-xl',
-  buttonMedium: 'text-xs sm:text-sm md:text-base lg:text-lg',
-  buttonSmall: 'text-xs sm:text-xs md:text-sm lg:text-base',
+  buttonLarge: 'text-base sm:text-lg font-semibold',
+  buttonMedium: 'text-sm sm:text-base font-semibold',
+  buttonSmall: 'text-xs sm:text-sm font-medium',
 } as const;
 
 // Spacing
@@ -40,27 +40,54 @@ export const spacing = {
   },
 } as const;
 
-// Colors
+// Colors - Vibrant, kid-friendly palette
 export const colors = {
-  // Brand Colors
+  // Brand Colors - Bright, playful colors
   primary: {
-    light: 'from-pink-400 to-purple-400',
-    default: 'from-pink-500 to-purple-500',
-    dark: 'from-pink-600 to-purple-600',
+    light: 'bg-[#FF6B9D]',
+    default: 'bg-[#FF6B9D]',
+    dark: 'bg-[#FF4D7A]',
+    hover: 'hover:bg-[#FF4D7A]',
+  },
+  secondary: {
+    light: 'bg-[#4ECDC4]',
+    default: 'bg-[#4ECDC4]',
+    dark: 'bg-[#3AB5AD]',
+    hover: 'hover:bg-[#3AB5AD]',
+  },
+  accent: {
+    light: 'bg-[#FFE66D]',
+    default: 'bg-[#FFE66D]',
+    dark: 'bg-[#FFD93D]',
+  },
+  purple: {
+    light: 'bg-[#A78BFA]',
+    default: 'bg-[#A78BFA]',
+    dark: 'bg-[#8B5CF6]',
+  },
+  orange: {
+    light: 'bg-[#FB923C]',
+    default: 'bg-[#FB923C]',
+    dark: 'bg-[#F97316]',
   },
   
-  // Text Colors
+  // Text Colors - High contrast for kids
   text: {
-    primary: 'text-purple-800',
-    secondary: 'text-purple-600',
-    accent: 'text-pink-600',
+    primary: 'text-white',
+    secondary: 'text-white/90',
+    tertiary: 'text-white/70',
+    accent: 'text-[#FFE66D]',
+    white: 'text-white',
+    dark: 'text-gray-800',
   },
   
   // Background Colors
   background: {
-    gradient: 'from-pink-200 via-yellow-100 to-purple-100',
-    card: 'bg-white bg-opacity-90',
-    overlay: 'bg-black bg-opacity-50',
+    default: 'bg-white',
+    light: 'bg-white/95',
+    glass: 'bg-white/90 backdrop-blur-xl',
+    glassStrong: 'bg-white/95 backdrop-blur-2xl',
+    overlay: 'bg-black/60 backdrop-blur-sm',
   },
 } as const;
 
@@ -88,16 +115,18 @@ export const sizes = {
   },
 } as const;
 
-// Common styles
+// Common styles - Modern, clean
 export const commonStyles = {
-  // Shadows
+  // Shadows - Subtle, modern
   shadow: {
-    small: 'shadow-md',
-    medium: 'shadow-lg',
-    large: 'shadow-xl',
+    small: 'shadow-sm',
+    medium: 'shadow-md',
+    large: 'shadow-lg',
+    xl: 'shadow-xl',
+    glass: 'shadow-[0_8px_32px_0_rgba(31,38,135,0.37)]',
   },
   
-  // Rounded corners
+  // Rounded corners - Modern, not too rounded
   rounded: {
     small: 'rounded-lg',
     medium: 'rounded-xl',
@@ -105,17 +134,21 @@ export const commonStyles = {
     full: 'rounded-full',
   },
   
-  // Transitions
+  // Transitions - Smooth, fast
   transition: {
-    default: 'transition-all duration-300',
-    fast: 'transition-all duration-150',
-    slow: 'transition-all duration-500',
+    default: 'transition-all duration-200 ease-in-out',
+    fast: 'transition-all duration-150 ease-in-out',
+    slow: 'transition-all duration-300 ease-in-out',
   },
   
-  // Animations
+  // Animations - Subtle
   animation: {
-    hover: 'hover:scale-105',
-    tap: 'active:scale-95',
-    bounce: 'animate-bounce',
+    hover: 'hover:scale-[1.02]',
+    tap: 'active:scale-[0.98]',
+    float: 'animate-float',
   },
+  
+  // Glassmorphism
+  glass: 'glass',
+  glassStrong: 'glass-strong',
 } as const; 

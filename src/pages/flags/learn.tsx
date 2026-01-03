@@ -1,17 +1,22 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import Header from '../../components/Header';
-import Card from '../../components/Card';
+import { useRouter } from 'next/router';
 import BigButton from '../../components/BigButton';
 import { typography, spacing, colors, commonStyles } from '../../styles/design-system';
 import { flags } from '../../utils/flagData';
 import { Flag } from '../../utils/types';
+import { useLanguage } from '../../contexts/LanguageContext';
+import { AudioPlayer } from '../../utils/AudioPlayer';
+import { getCountryName } from '../../utils/countryNames';
 
 const LearnMode: React.FC = () => {
+  const router = useRouter();
+  const { t, language } = useLanguage();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [showInfo, setShowInfo] = useState(false);
   const [shuffledFlags, setShuffledFlags] = useState<Flag[]>([]);
+  const audioPlayer = AudioPlayer.getInstance();
 
   useEffect(() => {
     setShuffledFlags([...flags].sort(() => Math.random() - 0.5));
@@ -22,70 +27,107 @@ const LearnMode: React.FC = () => {
   const isLastFlag = currentIndex === shuffledFlags.length - 1;
 
   const speakFlagInfo = () => {
-    if ('speechSynthesis' in window) {
-      speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(
-        `This is the flag of ${currentFlag.country}. ${currentFlag.description}`
-      );
-      utterance.onstart = () => setIsSpeaking(true);
-      utterance.onend = () => setIsSpeaking(false);
-      speechSynthesis.speak(utterance);
+    if (isSpeaking) {
+      audioPlayer.stopSpeaking();
+      setIsSpeaking(false);
+      return;
     }
+    
+    setIsSpeaking(true);
+    const countryName = getCountryName(currentFlag, language);
+    const text = language === 'he' 
+      ? `זה הדגל של ${countryName}. ${currentFlag.description}`
+      : `This is the flag of ${countryName}. ${currentFlag.description}`;
+    
+    audioPlayer.speak(text, language);
+    
+    // Reset speaking state after a delay (approximate)
+    setTimeout(() => setIsSpeaking(false), 3000);
+  };
+
+  const getDisplayCountryName = () => {
+    return getCountryName(currentFlag, language);
   };
 
   const handleNavigation = (direction: 'prev' | 'next') => {
-    speechSynthesis.cancel();
+    audioPlayer.stopSpeaking();
     setShowInfo(false);
+    setIsSpeaking(false);
     setCurrentIndex(prev => direction === 'next' ? prev + 1 : prev - 1);
   };
 
   return (
-    <div className={`min-h-screen bg-gradient-to-br ${colors.background.gradient}`}>
-      <Header title="Learn Flags" showBackButton />
+    <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #4facfe 75%, #00f2fe 100%)', backgroundSize: '400% 400%' }}>
+      {/* Header */}
+      <div className={`bg-white/95 backdrop-blur-xl sticky top-0 z-10 ${commonStyles.shadow.medium}`}>
+        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <BigButton
+              onClick={() => router.back()}
+              icon="←"
+              size="small"
+              variant="ghost"
+            >
+              {t('nav.back')}
+            </BigButton>
+            <h1 className={`${typography.h2} ${colors.text.dark} font-bold`}>
+              📚 {t('flags.learn.title')} 📚
+            </h1>
+          </div>
+          <BigButton
+            onClick={() => router.push('/')}
+            icon="🏠"
+            size="small"
+            variant="ghost"
+          >
+            {t('nav.home')}
+          </BigButton>
+        </div>
+      </div>
 
-      <main className={`container mx-auto px-4 ${spacing.section.marginTop}`}>
-        <div className="flex flex-col items-center">
+      <main className="container mx-auto px-4 py-8">
+        <div className="flex flex-col items-center max-w-4xl mx-auto">
           <motion.div
             key={currentFlag.id}
-            initial={{ opacity: 0, scale: 0.9 }}
+            initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.9 }}
-            className={`w-full max-w-2xl ${spacing.section.marginBottom}`}
+            exit={{ opacity: 0, scale: 0.95 }}
+            className={`w-full bg-white/95 backdrop-blur-xl ${commonStyles.rounded.large} ${commonStyles.shadow.xl} p-8 mb-6`}
           >
-            <Card size="large" title={currentFlag.country}>
-              <div className="aspect-video relative overflow-hidden rounded-xl">
-                <img
-                  src={currentFlag.imageUrl}
-                  alt={`Flag of ${currentFlag.country}`}
-                  className="w-full h-full object-cover"
-                />
-              </div>
+            <h2 className={`${typography.h1} ${colors.text.dark} mb-6 text-center font-bold`}>
+              🏳️ {getDisplayCountryName()} 🏳️
+            </h2>
+            
+            <div className="aspect-video relative overflow-hidden rounded-xl mb-6 bg-gray-100">
+              <img
+                src={currentFlag.imageUrl}
+                alt={`Flag of ${getDisplayCountryName()}`}
+                className="w-full h-full object-contain p-4"
+              />
+            </div>
+            
+            <p className={`${typography.body1} ${colors.text.secondary} mb-6 text-center`}>
+              {currentFlag.description}
+            </p>
+            
+            <div className="flex justify-center gap-4 flex-wrap">
+              <BigButton
+                onClick={speakFlagInfo}
+                icon={isSpeaking ? "🔊" : "🔈"}
+                size="medium"
+              >
+                {isSpeaking ? t('flags.speaking') : t('flags.speak')}
+              </BigButton>
               
-              <div className={`${spacing.section.marginTop} flex flex-col ${spacing.gap.medium}`}>
-                <p className={`${typography.body1} ${colors.text.primary}`}>
-                  {currentFlag.description}
-                </p>
-                
-                <div className={`flex justify-center ${spacing.gap.medium}`}>
-                  <BigButton
-                    onClick={() => speakFlagInfo()}
-                    icon={isSpeaking ? "🔊" : "🔈"}
-                    disabled={isSpeaking}
-                    size="medium"
-                  >
-                    {isSpeaking ? "Speaking..." : "Speak"}
-                  </BigButton>
-                  
-                  <BigButton
-                    onClick={() => setShowInfo(!showInfo)}
-                    icon="ℹ️"
-                    size="medium"
-                  >
-                    {showInfo ? "Hide Info" : "More Info"}
-                  </BigButton>
-                </div>
-              </div>
-            </Card>
+              <BigButton
+                onClick={() => setShowInfo(!showInfo)}
+                icon="ℹ️"
+                size="medium"
+                variant="outline"
+              >
+                {showInfo ? t('flags.hideInfo') : t('flags.moreInfo')}
+              </BigButton>
+            </div>
           </motion.div>
 
           <AnimatePresence>
@@ -94,53 +136,53 @@ const LearnMode: React.FC = () => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 20 }}
-                className="w-full max-w-2xl"
+                className={`w-full bg-white/95 backdrop-blur-xl ${commonStyles.rounded.large} ${commonStyles.shadow.xl} p-8 mb-6`}
               >
-                <Card size="medium">
-                  <div className={`grid grid-cols-1 sm:grid-cols-2 ${spacing.gap.medium}`}>
-                    <div>
-                      <h3 className={`${typography.h4} ${colors.text.secondary}`}>Region</h3>
-                      <p className={`${typography.body2}`}>{currentFlag.region}</p>
-                    </div>
-                    <div>
-                      <h3 className={`${typography.h4} ${colors.text.secondary}`}>Capital</h3>
-                      <p className={`${typography.body2}`}>{currentFlag.capital}</p>
-                    </div>
-                    <div>
-                      <h3 className={`${typography.h4} ${colors.text.secondary}`}>Population</h3>
-                      <p className={`${typography.body2}`}>{currentFlag.population}</p>
-                    </div>
-                    <div>
-                      <h3 className={`${typography.h4} ${colors.text.secondary}`}>Language</h3>
-                      <p className={`${typography.body2}`}>{currentFlag.language}</p>
-                    </div>
-                    <div className="sm:col-span-2">
-                      <h3 className={`${typography.h4} ${colors.text.secondary}`}>Fun Fact</h3>
-                      <p className={`${typography.body2}`}>{currentFlag.funFact}</p>
+                <div className={`grid grid-cols-1 sm:grid-cols-2 ${spacing.gap.medium}`}>
+                  <div>
+                    <h3 className={`${typography.h4} ${colors.text.secondary} mb-2`}>Region</h3>
+                    <p className={typography.body2 + ' ' + colors.text.primary}>{currentFlag.region}</p>
+                  </div>
+                  <div>
+                    <h3 className={`${typography.h4} ${colors.text.secondary} mb-2`}>Capital</h3>
+                    <p className={typography.body2 + ' ' + colors.text.primary}>{currentFlag.capital}</p>
+                  </div>
+                  <div>
+                    <h3 className={`${typography.h4} ${colors.text.secondary} mb-2`}>Population</h3>
+                    <p className={typography.body2 + ' ' + colors.text.primary}>{currentFlag.population}</p>
+                  </div>
+                  <div>
+                    <h3 className={`${typography.h4} ${colors.text.secondary} mb-2`}>Language</h3>
+                    <p className={typography.body2 + ' ' + colors.text.primary}>{currentFlag.language}</p>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <h3 className={`${typography.h4} ${colors.text.secondary} mb-2`}>Fun Fact</h3>
+                    <p className={typography.body2 + ' ' + colors.text.primary}>{currentFlag.funFact}</p>
+                    {currentFlag.funFactReference && (
                       <a
                         href={currentFlag.funFactReference}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className={`${typography.body3} ${colors.text.accent} underline mt-2 inline-block`}
+                        className={`${typography.body3} ${colors.text.accent} underline mt-2 inline-block hover:opacity-80`}
                       >
                         Learn More
                       </a>
-                    </div>
+                    )}
                   </div>
-                </Card>
+                </div>
               </motion.div>
             )}
           </AnimatePresence>
 
-          <div className={`flex justify-center ${spacing.gap.large} ${spacing.section.marginTop}`}>
+          <div className={`flex justify-center ${spacing.gap.medium} w-full`}>
             <BigButton
               onClick={() => handleNavigation('prev')}
               disabled={isFirstFlag}
               icon="←"
               size="large"
-              variant="secondary"
+              variant="outline"
             >
-              Previous
+              {t('flags.previous')}
             </BigButton>
             
             <BigButton
@@ -148,9 +190,9 @@ const LearnMode: React.FC = () => {
               disabled={isLastFlag}
               icon="→"
               size="large"
-              variant="secondary"
+              variant="outline"
             >
-              Next
+              {t('flags.next')}
             </BigButton>
           </div>
         </div>

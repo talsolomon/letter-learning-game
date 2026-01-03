@@ -9,7 +9,7 @@ interface BigButtonProps {
   className?: string;
   disabled?: boolean;
   size?: 'small' | 'medium' | 'large';
-  variant?: 'primary' | 'secondary';
+  variant?: 'primary' | 'secondary' | 'outline' | 'ghost';
 }
 
 const BigButton: React.FC<BigButtonProps> = ({ 
@@ -21,46 +21,48 @@ const BigButton: React.FC<BigButtonProps> = ({
   size = 'medium',
   variant = 'primary'
 }) => {
-  // Get styles based on size
+  // Get styles based on size - Modern, clean sizing
   const sizeStyles = {
-    small: `${typography.buttonSmall} ${spacing.buttonPadding.small} ${sizes.button.small}`,
-    medium: `${typography.buttonMedium} ${spacing.buttonPadding.medium} ${sizes.button.medium}`,
-    large: `${typography.buttonLarge} ${spacing.buttonPadding.large} ${sizes.button.large}`,
+    small: `${typography.buttonSmall} px-4 py-2 h-9`,
+    medium: `${typography.buttonMedium} px-6 py-3 h-11`,
+    large: `${typography.buttonLarge} px-8 py-4 h-14`,
   }[size];
 
-  // Get styles based on variant
+  // Get styles based on variant - Airbnb-inspired colors
   const variantStyles = {
-    primary: `bg-gradient-to-r ${colors.primary.default} hover:${colors.primary.dark}`,
-    secondary: `bg-gradient-to-r from-purple-400 to-indigo-400 hover:from-purple-500 hover:to-indigo-500`,
+    primary: 'bg-[#FF385C] hover:bg-[#E61E4D] text-white',
+    secondary: 'bg-[#00A699] hover:bg-[#008489] text-white',
+    outline: 'bg-transparent border-2 border-gray-300 text-gray-700 hover:border-gray-400 hover:bg-gray-50',
+    ghost: 'bg-transparent text-gray-700 hover:bg-gray-100',
   }[variant];
 
   // Icon size based on button size
   const iconSize = {
-    small: sizes.icon.small,
-    medium: sizes.icon.medium,
-    large: sizes.icon.large,
+    small: 'w-4 h-4',
+    medium: 'w-5 h-5',
+    large: 'w-6 h-6',
   }[size];
 
   return (
     <motion.button
       onClick={disabled ? undefined : onClick}
       className={`
-        flex items-center justify-center ${spacing.gap.small}
+        flex items-center justify-center gap-2
         ${sizeStyles}
         ${variantStyles}
-        ${commonStyles.rounded.full}
-        ${commonStyles.shadow.medium}
+        ${commonStyles.rounded.medium}
+        ${commonStyles.shadow.small}
         ${commonStyles.transition.default}
-        text-white font-bold
-        ${disabled ? 'cursor-not-allowed opacity-50 hover:opacity-50' : 'cursor-pointer'}
+        font-semibold
+        ${disabled ? 'cursor-not-allowed opacity-50 hover:opacity-50' : 'cursor-pointer hover:shadow-md'}
         ${className}
       `}
-      whileHover={disabled ? {} : { scale: 1.05 }}
-      whileTap={disabled ? {} : { scale: 0.95 }}
+      whileHover={disabled ? {} : { scale: 1.02 }}
+      whileTap={disabled ? {} : { scale: 0.98 }}
       disabled={disabled}
     >
       {icon && (
-        <span className={iconSize}>
+        <span className={iconSize} aria-hidden="true">
           {icon}
         </span>
       )}

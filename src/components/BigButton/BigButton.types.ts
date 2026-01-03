@@ -5,5 +5,5 @@ export interface BigButtonProps {
   className?: string;
   disabled?: boolean;
   size?: 'small' | 'medium' | 'large';
-  variant?: 'primary' | 'secondary';
+  variant?: 'primary' | 'secondary' | 'outline' | 'ghost';
 } 

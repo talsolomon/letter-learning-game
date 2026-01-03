@@ -12,6 +12,7 @@ export interface Flag {
   type: 'flag';
   name: string;
   country: string;
+  countryHe?: string; // Hebrew country name
   flagUrl: string;
   imageUrl: string;
   description: string;

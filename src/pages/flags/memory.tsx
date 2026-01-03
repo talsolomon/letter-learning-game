@@ -4,6 +4,10 @@ import { useRouter } from 'next/router';
 import BigButton from '@/components/BigButton';
 import { flags } from '@/utils/flagData';
 import { Flag } from '@/utils/types';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { AudioPlayer } from '@/utils/AudioPlayer';
+import { typography, colors, commonStyles, spacing } from '@/styles/design-system';
+import { getCountryName } from '@/utils/countryNames';
 
 interface Card {
   id: number;
@@ -14,6 +18,8 @@ interface Card {
 
 const MemoryGame: React.FC = () => {
   const router = useRouter();
+  const { t, language } = useLanguage();
+  const audioPlayer = AudioPlayer.getInstance();
   const [cards, setCards] = useState<Card[]>([]);
   const [flippedCards, setFlippedCards] = useState<number[]>([]);
   const [moves, setMoves] = useState(0);
@@ -59,11 +65,9 @@ const MemoryGame: React.FC = () => {
     setIsPlaying(true);
   };
 
-  const speakCountryName = (country: string) => {
-    if ('speechSynthesis' in window) {
-      const utterance = new SpeechSynthesisUtterance(country);
-      window.speechSynthesis.speak(utterance);
-    }
+  const speakCountryName = (flag: Flag) => {
+    const countryName = getCountryName(flag, language);
+    audioPlayer.speak(countryName, language);
   };
 
   const handleCardClick = (cardId: number) => {
@@ -77,7 +81,7 @@ const MemoryGame: React.FC = () => {
     setCards(newCards);
     
     // Speak the country name when card is flipped
-    speakCountryName(cards[cardIndex].flag.country);
+    speakCountryName(cards[cardIndex].flag);
 
     const newFlippedCards = [...flippedCards, cardIndex];
     setFlippedCards(newFlippedCards);
@@ -86,7 +90,7 @@ const MemoryGame: React.FC = () => {
       setMoves(prev => prev + 1);
       const [firstCardIndex, secondCardIndex] = newFlippedCards;
       
-      if (cards[firstCardIndex].flag.country === cards[secondCardIndex].flag.country) {
+      if (cards[firstCardIndex].flag.id === cards[secondCardIndex].flag.id) {
         // Match found
         setTimeout(() => {
           const matchedCards = [...cards];
@@ -131,66 +135,76 @@ const MemoryGame: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-pink-100 via-yellow-100 to-purple-100 p-2 sm:p-4 flex flex-col items-center">
-      {/* Navigation Buttons */}
-      <div className="absolute top-4 left-4 flex gap-3">
-        <button
-          onClick={() => router.push('/')}
-          className="bg-white/90 hover:bg-white text-pink-600 px-4 py-2 rounded-full shadow-lg transition-all duration-200 text-sm font-bold hover:scale-105 transform flex items-center gap-2"
-        >
-          <span>🏠</span> Home
-        </button>
-        <button
-          onClick={() => router.push('/flags')}
-          className="bg-white/90 hover:bg-white text-pink-600 px-4 py-2 rounded-full shadow-lg transition-all duration-200 text-sm font-bold hover:scale-105 transform flex items-center gap-2"
-        >
-          <span>←</span> Back
-        </button>
+    <div className="h-screen flex flex-col overflow-hidden" style={{ background: 'linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #4facfe 75%, #00f2fe 100%)', backgroundSize: '400% 400%' }}>
+      {/* Navigation Header - Compact */}
+      <div className={`w-full bg-white/95 backdrop-blur-xl ${commonStyles.shadow.medium} flex-shrink-0`}>
+        <div className="container mx-auto px-2 py-2 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <BigButton
+              onClick={() => router.push('/flags')}
+              icon="←"
+              size="small"
+              variant="ghost"
+              className="!px-2 !py-1"
+            >
+              {t('nav.back')}
+            </BigButton>
+            <h1 className={`${typography.h3} ${colors.text.dark} whitespace-nowrap font-bold`}>
+              🎮 {t('flags.memory.title')} 🎮
+            </h1>
+          </div>
+          <div className="flex items-center gap-2">
+            {/* Game Stats - Compact */}
+            <div className={`bg-gradient-to-r from-yellow-300 to-orange-300 ${commonStyles.rounded.medium} px-4 py-2 flex gap-4 items-center shadow-lg`}>
+              <div className={`${typography.buttonMedium} font-bold ${colors.text.dark} whitespace-nowrap`}>
+                🎯 {moves}
+              </div>
+              <div className={`${typography.buttonMedium} font-bold ${colors.text.dark} whitespace-nowrap`}>
+                ⏰ {formatTime(timer)}
+              </div>
+            </div>
+            <BigButton
+              onClick={() => router.push('/')}
+              icon="🏠"
+              size="small"
+              variant="ghost"
+              className="!px-2 !py-1"
+            >
+              {t('nav.home')}
+            </BigButton>
+          </div>
+        </div>
       </div>
 
-      <div className="w-full max-w-4xl mx-auto flex flex-col items-center">
-        <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-center text-pink-600 mb-4 animate-bounce-slow">
-          🎮 Memory Game 🎮
-        </h1>
+      {/* Card Count Selection - Compact */}
+      <div className="flex justify-center gap-2 py-2 flex-shrink-0 flex-wrap">
+        {[8, 16, 36, 64].map((count) => (
+          <button
+            key={count}
+            onClick={() => setCardCount(count as 8 | 16 | 36 | 64)}
+            className={`px-4 py-2 ${commonStyles.rounded.full} ${typography.buttonMedium} ${commonStyles.transition.default} font-bold ${
+              cardCount === count
+                ? `bg-gradient-to-r from-pink-400 to-rose-400 text-white ${commonStyles.shadow.large} scale-110`
+                : `bg-white/90 text-gray-800 hover:bg-white hover:shadow-lg hover:scale-105`
+            }`}
+          >
+            {count}
+          </button>
+        ))}
+      </div>
 
-        {/* Game Stats */}
-        <div className="flex gap-8 items-center mb-6 text-base sm:text-lg bg-white/80 px-6 py-2 rounded-full shadow-md">
-          <div className="font-bold text-purple-600">
-            🎯 Moves: {moves}
-          </div>
-          <div className="font-bold text-purple-600">
-            ⏰ Time: {formatTime(timer)}
-          </div>
-        </div>
-
-        {/* Card Count Selection */}
-        <div className="flex justify-center gap-3 mb-6">
-          {[8, 16, 36, 64].map((count) => (
-            <button
-              key={count}
-              onClick={() => setCardCount(count as 8 | 16 | 36 | 64)}
-              className={`px-4 py-2 rounded-full text-sm font-bold transition-all duration-200 transform hover:scale-105 ${
-                cardCount === count
-                  ? 'bg-gradient-to-r from-pink-500 to-purple-500 text-white shadow-lg scale-105'
-                  : 'bg-white text-purple-600 hover:bg-purple-50 shadow-md'
-              }`}
-            >
-              {count} Cards
-            </button>
-          ))}
-        </div>
-
-        {/* Game Board */}
-        <div className={`grid ${getGridCols()} gap-3 mb-6 w-full max-w-[90vw] place-items-center`}>
+      {/* Game Board - Takes remaining space */}
+      <div className="flex-1 overflow-hidden px-2 pb-2">
+        <div className={`grid ${getGridCols()} gap-1 h-full w-full place-items-center`}>
           {cards.map((card) => (
             <motion.div
               key={card.id}
-              className={`aspect-[3/2] w-full cursor-pointer rounded-xl shadow-lg overflow-hidden ${
-                card.isMatched ? 'opacity-90' : ''
+              className={`h-full w-full cursor-pointer ${commonStyles.rounded.medium} ${commonStyles.shadow.small} overflow-hidden ${
+                card.isMatched ? 'opacity-75' : ''
               }`}
               onClick={() => handleCardClick(card.id)}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
             >
               <motion.div
                 className="w-full h-full relative"
@@ -200,7 +214,7 @@ const MemoryGame: React.FC = () => {
               >
                 {/* Card Back */}
                 <motion.div 
-                  className="absolute inset-0 bg-gradient-to-br from-pink-400 to-purple-500 flex items-center justify-center backface-hidden"
+                  className="absolute inset-0 bg-gradient-to-br from-yellow-300 via-orange-400 to-pink-500 flex items-center justify-center backface-hidden shadow-lg border-4 border-white"
                   style={{ transform: 'rotateY(0deg)' }}
                 >
                   <span className="text-3xl sm:text-4xl">🌟</span>
@@ -208,19 +222,19 @@ const MemoryGame: React.FC = () => {
                 
                 {/* Card Front */}
                 <motion.div 
-                  className="absolute inset-0 bg-white flex flex-col items-center justify-center backface-hidden p-2"
+                  className="absolute inset-0 bg-white flex flex-col items-center justify-center backface-hidden p-2 shadow-lg border-4 border-blue-300"
                   style={{ transform: 'rotateY(180deg)' }}
                 >
                   <img
                     src={card.flag.flagUrl}
-                    alt={`Flag of ${card.flag.country}`}
+                    alt={`Flag of ${getCountryName(card.flag, language)}`}
                     className="w-full h-full object-contain"
                   />
                   {card.isMatched && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/90">
-                      <span className="text-4xl mb-2">😊</span>
-                      <p className="text-sm font-bold text-purple-600 text-center px-1">
-                        {card.flag.country}
+                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-green-200/90 border-4 border-green-400 rounded-lg">
+                      <span className="text-3xl mb-1">😊</span>
+                      <p className={`${typography.body3} font-semibold ${colors.text.dark} text-center px-1`}>
+                        {getCountryName(card.flag, language)}
                       </p>
                     </div>
                   )}
@@ -229,52 +243,52 @@ const MemoryGame: React.FC = () => {
             </motion.div>
           ))}
         </div>
+      </div>
 
-        {/* Game Controls */}
-        <div className="flex justify-center">
-          <BigButton
-            icon="🔄"
-            onClick={startNewGame}
-            className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-base sm:text-lg font-bold shadow-lg hover:scale-105 transform transition-all duration-200"
-          >
-            New Game
-          </BigButton>
-        </div>
+      {/* Game Controls - Fixed at bottom */}
+      <div className="flex justify-center py-2 flex-shrink-0">
+        <BigButton
+          icon="🔄"
+          onClick={startNewGame}
+          size="small"
+        >
+          {t('flags.newGame')}
+        </BigButton>
+      </div>
 
         {/* Win Message */}
         <AnimatePresence>
           {gameWon && (
             <motion.div
-              initial={{ opacity: 0, scale: 0.8 }}
+              initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.8 }}
-              className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 backdrop-blur-sm"
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50"
             >
               <motion.div
-                className="bg-white rounded-2xl p-8 max-w-md w-full text-center shadow-2xl"
+                className={`glass-strong ${commonStyles.rounded.large} p-8 max-w-md w-full text-center ${commonStyles.shadow.xl}`}
                 initial={{ y: 20 }}
                 animate={{ y: 0 }}
               >
-                <h2 className="text-3xl font-bold text-purple-600 mb-4">
-                  🎉 Congratulations! 🎉
+                <h2 className={`${typography.h2} ${colors.text.primary} mb-4`}>
+                  🎉 {t('flags.congratulations')} 🎉
                 </h2>
-                <p className="text-xl text-gray-700 mb-6">
-                  You won in {moves} moves and {formatTime(timer)}!
+                <p className={`${typography.body1} ${colors.text.secondary} mb-6`}>
+                  {t('flags.won').replace('{moves}', moves.toString()).replace('{time}', formatTime(timer))}
                 </p>
                 <div className="flex justify-center gap-4">
                   <BigButton
                     icon="🔄"
                     onClick={startNewGame}
-                    className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-base sm:text-lg font-bold"
+                    size="large"
                   >
-                    Play Again
+                    {t('flags.playAgain')}
                   </BigButton>
                 </div>
               </motion.div>
             </motion.div>
           )}
         </AnimatePresence>
-      </div>
     </div>
   );
 };
